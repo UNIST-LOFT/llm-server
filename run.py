@@ -80,7 +80,11 @@ if __name__ == "__main__":
     if args.enable_tool:
         cmd += ['--enable-auto-tool-choice']
         if 'qwen' in args.model:
-            cmd += ['--tool-call-parser', 'qwen3_coder', '--reasoning-parser', 'qwen3']
+            cmd += ['--tool-call-parser', 'qwen3_coder']
+            # Only thinking models: on non-thinking (Instruct/Coder) models the qwen3
+            # parser sees no </think> and moves the whole answer into reasoning_content.
+            if args.model in ('qwen-3', 'qwen-3.8'):
+                cmd += ['--reasoning-parser', 'qwen3']
         if 'glm' in args.model:
             cmd += ['--tool-call-parser', 'glm45', '--reasoning-parser', 'glm45']
         if 'minimax' in args.model:
