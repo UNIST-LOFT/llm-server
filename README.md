@@ -57,8 +57,15 @@ Options:
 * `--gpu-mem-utilization <float>`: GPU memory utilization used in vLLM. For example, `0.8` will use 80% of the GPU memory.
 (default: 0.85)
 * `-p`, `--port`: Port to run the server on (default: 5000)
-* `--max-tokens`: Maximum tokens for model (prompt + response). Default: 8192
+* `--max-tokens`: Maximum tokens for model (prompt + response). Default: 131072
 * `--log-debug`: Enable debug logging in vLLM
+* `--kv-cache-dtype`: KV cache dtype (`auto`, `bfloat16`, `fp8`, ...). `fp8` halves KV cache memory, allowing more concurrent requests. Note that `auto` follows the checkpoint's setting: checkpoints that declare an FP8 KV cache (e.g., `qwen-3-coder` NVFP4) still get fp8, so use `bfloat16` to force a bf16 KV cache. (default: model-specific)
+* `--max-num-seqs`: Max number of concurrent sequences. (default: 64)
+* `--max-num-batched-tokens`: Max tokens per scheduler step; larger values speed up prefill of long prompts. (default: vLLM default)
+* `--pp-size`: Pipeline parallel size. Tensor parallel size becomes `#GPUs / pp-size`. (default: 1)
+* `--no-expert-parallel`: Disable expert parallelism for MoE models.
+* `--nccl-mode`: NCCL transport tuning when GPUs are not fully P2P-connected (e.g., NVLink pairs over PCIe). `p2p-sys` forces PCIe P2P between all GPUs, `shm-memcpy` uses copy engines for shared-memory transfers.
+* `--disable-custom-all-reduce`: Use NCCL instead of vLLM's custom all-reduce. Use it if the server crashes in `custom_all_reduce.cuh` (e.g., in Docker containers).
 
 ## Get a response (inference)
 LLM-Server and vLLM uses OpenAI-style API.
